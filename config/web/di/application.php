@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+use Common\Middlewares\Cors;
+use Common\Middlewares\ExceptionResponderFactory;
+use Common\Middlewares\HttpBearerAuth;
+use Common\Middlewares\JsonResponse;
+use Yiisoft\Definitions\DynamicReference;
+use Yiisoft\Middleware\Dispatcher\MiddlewareDispatcher;
+use Yiisoft\Router\Middleware\Router;
+use Yiisoft\Yii\Http\Application;
+
+return [
+    Application::class => [
+        '__construct()' => [
+            'dispatcher' => DynamicReference::to([
+                'class' => MiddlewareDispatcher::class,
+                'withMiddlewares()' => [
+                    [
+                        Cors::class,
+                        JsonResponse::class,
+                        static fn(ExceptionResponderFactory $factory) => $factory->create(),
+                        HttpBearerAuth::class,
+                        Router::class,
+                    ],
+                ],
+            ]),
+        ],
+    ],
+];
